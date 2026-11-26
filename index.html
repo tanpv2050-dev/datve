@@ -1,0 +1,428 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Đặt chỗ Điện Biên – Lào Cai</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
+<style>
+/* Layout: mobile-first booking flow on one page; route strip on top, trips, seat map (two decks), passenger form, ticket. */
+:root{
+  --bg:#eef2f0; --surface:#ffffff; --ink:#12302f; --muted:#587270; --line:#d3ddda;
+  --brand:#0d5c5a; --brand-ink:#ffffff; --seat:#ffffff; --taken:#cfd8d5; --pick:#f2b01e; --pick-ink:#2a1d00; --danger:#b3392f; --ok:#1d7a4d;
+  --font:'Be Vietnam Pro',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0d1a1a; --surface:#142524; --ink:#e6f0ee; --muted:#91aaa7; --line:#27403e;
+    --brand:#4cc3bd; --brand-ink:#06201f; --seat:#1b312f; --taken:#2a3b39; --danger:#ef8a80; --ok:#6fd1a0; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0d1a1a; --surface:#142524; --ink:#e6f0ee; --muted:#91aaa7; --line:#27403e;
+  --brand:#4cc3bd; --brand-ink:#06201f; --seat:#1b312f; --taken:#2a3b39; --danger:#ef8a80; --ok:#6fd1a0; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.5;
+  padding-block:0 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+h1,h2,h3{margin:0;text-wrap:balance;line-height:1.2}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--pick);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}
+
+header{padding-top:20px;display:flex;flex-direction:column;gap:14px}
+.brandrow{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.brandname{font-weight:800;font-size:1.15rem;letter-spacing:-.01em}
+.tabs{display:flex;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:4px}
+.tabs button{border:0;background:transparent;padding:7px 12px;border-radius:7px;cursor:pointer;font-weight:600;color:var(--muted)}
+.tabs button[aria-selected="true"]{background:var(--brand);color:var(--brand-ink)}
+.notice{font-size:.85rem;color:var(--muted);border-left:3px solid var(--pick);padding:2px 0 2px 10px;margin:0}
+
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:14px}
+.card h2{font-size:1.05rem}
+.step{display:inline-block;font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+
+.route{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center}
+.place{display:flex;flex-direction:column;gap:2px;min-width:0}
+.place small{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.place b{font-size:1.2rem;font-weight:800;letter-spacing:-.01em}
+.place:last-child{text-align:right}
+.swap{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-size:1.1rem;color:var(--brand);font-weight:700}
+.row{display:flex;gap:12px;flex-wrap:wrap}
+.field{display:flex;flex-direction:column;gap:5px;flex:1 1 200px;min-width:0}
+.field label{font-size:.8rem;font-weight:600;color:var(--muted)}
+.field input,.field select,.field textarea{border:1px solid var(--line);background:var(--bg);border-radius:9px;padding:10px 12px;width:100%;min-width:0}
+.field .err{color:var(--danger);font-size:.8rem;min-height:1em}
+.btn{border:0;background:var(--brand);color:var(--brand-ink);font-weight:700;padding:12px 18px;border-radius:10px;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--brand);border:1px solid var(--line)}
+.btn.danger{background:var(--danger);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+
+.trips{display:flex;flex-direction:column;gap:10px}
+.trip{display:grid;grid-template-columns:1fr auto;gap:6px 14px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--bg)}
+.trip[aria-current="true"]{border-color:var(--brand);box-shadow:0 0 0 2px var(--brand)}
+.times{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.times .t{font-size:1.35rem;font-weight:800;letter-spacing:-.02em}
+.times .dash{color:var(--muted)}
+.meta{font-size:.82rem;color:var(--muted)}
+.price{text-align:right;font-weight:800}
+.left{font-size:.8rem;font-weight:600}
+.left.low{color:var(--danger)}
+.trip .pick{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+
+.decks{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
+.deck-box{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--bg)}
+.deck-box h3{font-size:.85rem;margin-bottom:10px;display:flex;justify-content:space-between;gap:8px}
+.deck-box h3 span{color:var(--muted);font-weight:500}
+.deck{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.seat{height:44px;border-radius:8px 8px 14px 14px;border:1.5px solid var(--line);background:var(--seat);cursor:pointer;font-weight:700;font-size:.82rem;font-variant-numeric:tabular-nums}
+.seat[aria-pressed="true"]{background:var(--pick);border-color:var(--pick);color:var(--pick-ink)}
+.seat:disabled{background:var(--taken);border-color:var(--taken);color:var(--muted);cursor:not-allowed;text-decoration:line-through}
+.seat.s19{grid-column:1}.seat.s20{grid-column:3}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:.8rem;color:var(--muted)}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:4px 4px 7px 7px;border:1.5px solid var(--line);vertical-align:-2px;margin-right:6px;background:var(--seat)}
+.legend i.p{background:var(--pick);border-color:var(--pick)}.legend i.t{background:var(--taken);border-color:var(--taken)}
+.sum{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline;border-top:1px dashed var(--line);padding-top:12px}
+.sum b{font-size:1.2rem}
+
+.ticket{position:relative;border:1.5px solid var(--brand);border-radius:14px;background:var(--surface);overflow:hidden}
+.ticket .top{background:var(--brand);color:var(--brand-ink);padding:14px 16px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+.ticket .code{font-size:1.5rem;font-weight:800;letter-spacing:.12em;font-variant-numeric:tabular-nums}
+.ticket .body{padding:14px 16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px 16px;border-top:2px dashed var(--line)}
+.ticket .body div{min-width:0;overflow-wrap:anywhere}
+.ticket .body small{display:block;font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.ticket .foot{padding:10px 16px 14px;font-size:.82rem;color:var(--muted)}
+.ticket .actions{padding:0 16px 14px;display:flex;gap:8px;flex-wrap:wrap}
+.ok{color:var(--ok);font-weight:700}
+.empty{color:var(--muted);text-align:center;padding:18px 0}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+.stat{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.stat small{display:block;color:var(--muted);font-size:.75rem}.stat b{font-size:1.3rem}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:480px;font-size:.88rem}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+[hidden]{display:none!important}
+@media (max-width:420px){.place b{font-size:1.05rem}.times .t{font-size:1.2rem}}
+@media (prefers-reduced-motion:no-preference){.card,.ticket{animation:in .25s ease-out}@keyframes in{from{opacity:.0;transform:translateY(6px)}to{opacity:1;transform:none}}}
+</style>
+
+<div class="wrap">
+<header>
+  <div class="brandrow">
+    <div class="brandname" id="brandName">Nhà xe của bạn</div>
+    <div class="tabs" role="tablist" aria-label="Chức năng">
+      <button role="tab" id="tab-book" aria-selected="true" data-tab="book">Đặt vé</button>
+      <button role="tab" id="tab-mine" aria-selected="false" data-tab="mine">Vé của tôi</button>
+      <button role="tab" id="tab-admin" aria-selected="false" data-tab="admin">Quản lý</button>
+    </div>
+  </div>
+  <p class="notice">Bản dùng thử. Giờ chạy và giá vé là dữ liệu mẫu. Vé lưu trong trình duyệt này và chưa gửi tới nhà xe.</p>
+</header>
+
+<!-- ĐẶT VÉ -->
+<main id="view-book" class="wrap">
+  <section class="card" aria-labelledby="h-search">
+    <span class="step">Bước 1</span>
+    <h2 id="h-search">Chọn tuyến và ngày đi</h2>
+    <div class="route">
+      <div class="place"><small>Đi từ</small><b id="from">Điện Biên Phủ</b></div>
+      <button class="swap" id="swap" aria-label="Đổi chiều đi và đến" title="Đổi chiều">⇄</button>
+      <div class="place"><small>Đến</small><b id="to">Lào Cai</b></div>
+    </div>
+    <div class="row">
+      <div class="field"><label for="date">Ngày đi</label><input type="date" id="date"></div>
+    </div>
+    <div class="meta" id="routeMeta">Điện Biên Phủ → Lai Châu → Sa Pa → Lào Cai · khoảng 10 giờ (mẫu)</div>
+  </section>
+
+  <section class="card" aria-labelledby="h-trips">
+    <span class="step">Bước 2</span>
+    <h2 id="h-trips">Chọn chuyến</h2>
+    <div class="trips" id="trips"></div>
+  </section>
+
+  <section class="card" id="seatCard" hidden aria-labelledby="h-seats">
+    <span class="step">Bước 3</span>
+    <h2 id="h-seats">Chọn ghế</h2>
+    <div class="meta" id="seatTrip"></div>
+    <div class="decks">
+      <div class="deck-box"><h3>Tầng dưới <span id="priceLow"></span></h3><div class="deck" id="deckA"></div></div>
+      <div class="deck-box"><h3>Tầng trên <span id="priceUp"></span></h3><div class="deck" id="deckB"></div></div>
+    </div>
+    <div class="legend"><span><i></i>Còn trống</span><span><i class="p"></i>Bạn chọn</span><span><i class="t"></i>Đã đặt</span></div>
+    <div class="sum"><span id="seatList" class="meta">Chưa chọn ghế (tối đa 6 ghế)</span><b class="num" id="seatTotal">0đ</b></div>
+  </section>
+
+  <form class="card" id="form" hidden novalidate aria-labelledby="h-form">
+    <span class="step">Bước 4</span>
+    <h2 id="h-form">Thông tin hành khách</h2>
+    <div class="row">
+      <div class="field"><label for="name">Họ và tên</label><input id="name" autocomplete="name" placeholder="Nguyễn Văn A"><div class="err" id="e-name"></div></div>
+      <div class="field"><label for="phone">Số điện thoại</label><input id="phone" inputmode="tel" autocomplete="tel" placeholder="0912 345 678"><div class="err" id="e-phone"></div></div>
+    </div>
+    <div class="row">
+      <div class="field"><label for="pickup">Điểm đón</label><select id="pickup"></select></div>
+      <div class="field"><label for="drop">Điểm trả</label><select id="drop"></select></div>
+    </div>
+    <div class="field"><label for="note">Ghi chú cho nhà xe (không bắt buộc)</label><textarea id="note" rows="2" placeholder="Ví dụ: có hành lý lớn, cần trung chuyển tại Sa Pa"></textarea></div>
+    <div class="err" id="e-form" style="color:var(--danger)"></div>
+    <button class="btn" type="submit" id="submitBtn" disabled>Giữ chỗ</button>
+    <div class="meta">Chưa có thanh toán trực tuyến. Bản chính thức sẽ cần cổng thanh toán và hệ thống nhà xe xác nhận.</div>
+  </form>
+
+  <section id="done" hidden></section>
+</main>
+
+<!-- VÉ CỦA TÔI -->
+<main id="view-mine" class="wrap" hidden>
+  <section class="card">
+    <h2>Tra cứu vé</h2>
+    <div class="row">
+      <div class="field"><label for="qphone">Số điện thoại đã đặt</label><input id="qphone" inputmode="tel" placeholder="0912 345 678"></div>
+    </div>
+    <div id="mineList" class="trips"></div>
+  </section>
+</main>
+
+<!-- QUẢN LÝ -->
+<main id="view-admin" class="wrap" hidden>
+  <section class="card">
+    <h2>Thông tin nhà xe</h2>
+    <div class="row">
+      <div class="field"><label for="company">Tên nhà xe hiển thị</label><input id="company" placeholder="Tên nhà xe"></div>
+    </div>
+    <div><button class="btn" id="saveCompany" type="button">Lưu tên</button> <span class="ok" id="savedMsg" hidden>Đã lưu</span></div>
+  </section>
+  <section class="card">
+    <h2>Danh sách khách theo chuyến</h2>
+    <div class="row">
+      <div class="field"><label for="adir">Chiều</label><select id="adir"><option value="dl">Điện Biên → Lào Cai</option><option value="ld">Lào Cai → Điện Biên</option></select></div>
+      <div class="field"><label for="atrip">Chuyến</label><select id="atrip"></select></div>
+      <div class="field"><label for="adate">Ngày</label><input type="date" id="adate"></div>
+    </div>
+    <div class="stats" id="astats"></div>
+    <div class="tablewrap"><table><thead><tr><th>Mã vé</th><th>Khách</th><th>SĐT</th><th>Ghế</th><th>Điểm đón</th><th>Điểm trả</th></tr></thead><tbody id="atbody"></tbody></table></div>
+    <div class="meta">Ghế “đã đặt” trong bản mẫu gồm cả ghế giả lập để thấy sơ đồ có khách. Chỉ các vé đặt trong trình duyệt này hiện trong bảng.</div>
+    <div><button class="btn ghost" id="wipe" type="button">Xoá toàn bộ vé thử</button></div>
+  </section>
+</main>
+</div>
+
+<script>
+(function(){
+  var $=function(s){return document.querySelector(s)};
+  var mem={};
+  var store={
+    get:function(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return k in mem?mem[k]:d}},
+    set:function(k,v){mem[k]=v;try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+  };
+  var esc=function(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+
+  var TRIPS=[
+    {id:'T1',dep:'06:00',type:'Giường nằm 40 chỗ',low:400,up:370},
+    {id:'T2',dep:'13:30',type:'Giường nằm 40 chỗ',low:400,up:370},
+    {id:'T3',dep:'19:00',type:'Giường nằm 40 chỗ',low:420,up:390},
+    {id:'T4',dep:'21:00',type:'Giường nằm 40 chỗ',low:420,up:390}
+  ];
+  var HOURS=10;
+  var POINTS={
+    db:['Bến xe Điện Biên Phủ','Bến xe Bản Phủ','Trung chuyển tại TP Điện Biên'],
+    lc:['Bến xe Trung tâm Lào Cai','Bến xe Sa Pa','Cửa khẩu Quốc tế Lào Cai']
+  };
+  var NAMES={db:'Điện Biên Phủ',lc:'Lào Cai'};
+  var WD=['Chủ nhật','Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Thứ Sáu','Thứ Bảy'];
+
+  var st={dir:'dl',date:'',trip:null,picked:[],bookings:store.get('bk',[]),company:store.get('company','Nhà xe của bạn')};
+
+  function pad(n){return (n<10?'0':'')+n}
+  function iso(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+  function parse(s){var p=s.split('-');return new Date(+p[0],+p[1]-1,+p[2])}
+  function vdate(s){var d=parse(s);return WD[d.getDay()]+', '+pad(d.getDate())+'/'+pad(d.getMonth()+1)+'/'+d.getFullYear()}
+  function money(k){return (k*1000).toLocaleString('vi-VN')+'đ'}
+  function arrive(dep){var p=dep.split(':'),h=+p[0]+HOURS,next=h>=24;return pad(h%24)+':'+p[1]+(next?' (+1)':'')}
+  function hash(s){var x=0;for(var i=0;i<s.length;i++)x=(x*31+s.charCodeAt(i))>>>0;return x}
+  function seatIds(){var a=[];['A','B'].forEach(function(L){for(var i=1;i<=20;i++)a.push(L+pad(i))});return a}
+  function tripOf(id){return TRIPS.filter(function(t){return t.id===id})[0]}
+  function fromKey(){return st.dir==='dl'?'db':'lc'}
+  function toKey(){return st.dir==='dl'?'lc':'db'}
+
+  function takenSet(dir,tid,date){
+    var s={};
+    seatIds().forEach(function(id){ if(hash(dir+tid+date+id)%100<26) s[id]='demo'; });
+    st.bookings.forEach(function(b){ if(b.dir===dir&&b.tid===tid&&b.date===date) b.seats.forEach(function(x){s[x]='real'}); });
+    return s;
+  }
+
+  function renderBrand(){ $('#brandName').textContent=st.company; document.title='Đặt chỗ Điện Biên – Lào Cai'; }
+
+  function renderRoute(){
+    $('#from').textContent=NAMES[fromKey()]; $('#to').textContent=NAMES[toKey()];
+    $('#routeMeta').textContent=st.dir==='dl'
+      ? 'Điện Biên Phủ → Lai Châu → Sa Pa → Lào Cai · khoảng 10 giờ (mẫu)'
+      : 'Lào Cai → Sa Pa → Lai Châu → Điện Biên Phủ · khoảng 10 giờ (mẫu)';
+  }
+
+  function renderTrips(){
+    var box=$('#trips'); box.innerHTML='';
+    TRIPS.forEach(function(t){
+      var tk=takenSet(st.dir,t.id,st.date), left=40-Object.keys(tk).length;
+      var el=document.createElement('div'); el.className='trip';
+      if(st.trip===t.id) el.setAttribute('aria-current','true');
+      el.innerHTML='<div><div class="times num"><span class="t">'+t.dep+'</span><span class="dash">→</span><span class="t">'+arrive(t.dep)+'</span></div>'+
+        '<div class="meta">'+esc(t.type)+'</div></div>'+
+        '<div class="price num">từ '+money(t.up)+'</div>'+
+        '<div class="pick"><span class="left'+(left<=8?' low':'')+'">'+(left>0?'Còn '+left+' ghế':'Hết chỗ')+'</span>'+
+        '<button class="btn" type="button" '+(left>0?'':'disabled')+' data-t="'+t.id+'">'+(st.trip===t.id?'Đang chọn':'Chọn ghế')+'</button></div>';
+      box.appendChild(el);
+    });
+  }
+
+  function renderSeats(){
+    var t=tripOf(st.trip); if(!t) return;
+    var tk=takenSet(st.dir,t.id,st.date);
+    $('#seatTrip').textContent=NAMES[fromKey()]+' → '+NAMES[toKey()]+' · '+t.dep+' · '+vdate(st.date);
+    $('#priceLow').textContent=money(t.low); $('#priceUp').textContent=money(t.up);
+    ['A','B'].forEach(function(L){
+      var d=$('#deck'+L); d.innerHTML='';
+      for(var i=1;i<=20;i++){
+        var id=L+pad(i), b=document.createElement('button');
+        b.type='button'; b.className='seat'+(i===19?' s19':'')+(i===20?' s20':''); b.textContent=id; b.dataset.s=id;
+        b.setAttribute('aria-label','Ghế '+id+(tk[id]?' đã đặt':''));
+        if(tk[id]) b.disabled=true;
+        b.setAttribute('aria-pressed',st.picked.indexOf(id)>-1?'true':'false');
+        d.appendChild(b);
+      }
+    });
+    updateSum();
+  }
+
+  function total(){
+    var t=tripOf(st.trip); if(!t) return 0;
+    return st.picked.reduce(function(s,id){return s+(id[0]==='A'?t.low:t.up)},0);
+  }
+  function updateSum(){
+    $('#seatList').textContent=st.picked.length?'Ghế: '+st.picked.slice().sort().join(', '):'Chưa chọn ghế (tối đa 6 ghế)';
+    $('#seatTotal').textContent=money(total());
+    $('#submitBtn').disabled=!st.picked.length;
+    $('#submitBtn').textContent=st.picked.length?'Giữ chỗ '+st.picked.length+' ghế · '+money(total()):'Giữ chỗ';
+    document.querySelectorAll('.seat').forEach(function(b){b.setAttribute('aria-pressed',st.picked.indexOf(b.dataset.s)>-1?'true':'false')});
+  }
+
+  function fillPoints(){
+    function opts(el,arr){el.innerHTML=arr.map(function(p){return '<option>'+esc(p)+'</option>'}).join('')}
+    opts($('#pickup'),POINTS[fromKey()]); opts($('#drop'),POINTS[toKey()]);
+  }
+
+  function selectTrip(id){
+    st.trip=id; st.picked=[]; $('#done').hidden=true;
+    $('#seatCard').hidden=false; $('#form').hidden=false;
+    renderTrips(); renderSeats();
+    $('#seatCard').scrollIntoView({behavior:'smooth',block:'start'});
+  }
+
+  function resetSelection(){ st.trip=null; st.picked=[]; $('#seatCard').hidden=true; $('#form').hidden=true; $('#done').hidden=true; renderTrips(); }
+
+  function ticketHtml(b,withCancel){
+    var t=tripOf(b.tid);
+    return '<div class="ticket"><div class="top"><div><div class="meta" style="color:inherit;opacity:.85">'+esc(st.company)+'</div><div class="code">'+esc(b.code)+'</div></div><div style="text-align:right"><b>'+esc(NAMES[b.dir==='dl'?'db':'lc'])+' → '+esc(NAMES[b.dir==='dl'?'lc':'db'])+'</b><div>'+vdate(b.date)+'</div></div></div>'+
+      '<div class="body"><div><small>Giờ đi</small><b class="num">'+(t?t.dep:'')+'</b></div><div><small>Ghế</small><b>'+esc(b.seats.join(', '))+'</b></div><div><small>Hành khách</small>'+esc(b.name)+'</div><div><small>Điện thoại</small><span class="num">'+esc(b.phone)+'</span></div><div><small>Điểm đón</small>'+esc(b.pickup)+'</div><div><small>Điểm trả</small>'+esc(b.drop)+'</div><div><small>Tổng tiền</small><b class="num">'+money(b.total)+'</b></div></div>'+
+      '<div class="foot">Thanh toán khi lên xe hoặc tại văn phòng theo hướng dẫn của nhà xe. Có mặt trước giờ xuất bến 15 phút.</div>'+
+      (withCancel?'<div class="actions"><button class="btn ghost" type="button" data-cancel="'+esc(b.code)+'">Huỷ vé</button></div>':'')+'</div>';
+  }
+
+  function newCode(){
+    var c='',A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    for(var i=0;i<6;i++) c+=A[Math.floor(Math.random()*A.length)];
+    return c;
+  }
+
+  function submit(e){
+    e.preventDefault();
+    var name=$('#name').value.trim(), phone=$('#phone').value.replace(/[\s.\-]/g,'');
+    var ok=true;
+    $('#e-name').textContent=''; $('#e-phone').textContent=''; $('#e-form').textContent='';
+    if(name.length<2){$('#e-name').textContent='Nhập họ và tên của hành khách.';ok=false}
+    if(!/^0\d{9}$/.test(phone)){$('#e-phone').textContent='Số điện thoại gồm 10 chữ số, bắt đầu bằng 0.';ok=false}
+    if(!ok) return;
+    var tk=takenSet(st.dir,st.trip,st.date);
+    var clash=st.picked.filter(function(s){return tk[s]});
+    if(clash.length){$('#e-form').textContent='Ghế '+clash.join(', ')+' vừa có người đặt. Chọn ghế khác.';st.picked=st.picked.filter(function(s){return !tk[s]});renderSeats();return}
+    var b={code:newCode(),dir:st.dir,tid:st.trip,date:st.date,seats:st.picked.slice().sort(),name:name,phone:phone,
+      pickup:$('#pickup').value,drop:$('#drop').value,note:$('#note').value.trim(),total:total(),created:Date.now()};
+    st.bookings.push(b); store.set('bk',st.bookings);
+    var d=$('#done'); d.innerHTML='<div class="card"><h2 class="ok">Đã giữ chỗ thành công</h2><div class="meta">Lưu lại mã vé để tra cứu ở mục “Vé của tôi”.</div>'+ticketHtml(b,false)+'<div><button class="btn" type="button" id="again">Đặt vé khác</button></div></div>';
+    d.hidden=false; $('#seatCard').hidden=true; $('#form').hidden=true; st.trip=null; st.picked=[];
+    $('#form').reset(); fillPoints(); renderTrips();
+    d.scrollIntoView({behavior:'smooth',block:'start'});
+  }
+
+  function renderMine(){
+    var q=$('#qphone').value.replace(/[\s.\-]/g,''), box=$('#mineList');
+    if(!q){box.innerHTML='<div class="empty">Nhập số điện thoại để xem vé đã đặt.</div>';return}
+    var list=st.bookings.filter(function(b){return b.phone===q}).sort(function(a,b){return b.created-a.created});
+    box.innerHTML=list.length?list.map(function(b){return ticketHtml(b,true)}).join(''):'<div class="empty">Không tìm thấy vé nào với số này trên trình duyệt này.</div>';
+  }
+
+  function renderAdmin(){
+    var dir=$('#adir').value, tid=$('#atrip').value, date=$('#adate').value;
+    var real=st.bookings.filter(function(b){return b.dir===dir&&b.tid===tid&&b.date===date});
+    var tk=takenSet(dir,tid,date), sold=Object.keys(tk).length;
+    var seats=real.reduce(function(s,b){return s+b.seats.length},0), rev=real.reduce(function(s,b){return s+b.total},0);
+    $('#astats').innerHTML='<div class="stat"><small>Ghế đã đặt</small><b class="num">'+sold+'/40</b></div><div class="stat"><small>Vé đặt thử</small><b class="num">'+real.length+'</b></div><div class="stat"><small>Doanh thu thử</small><b class="num">'+money(rev)+'</b></div>';
+    $('#atbody').innerHTML=real.length?real.map(function(b){return '<tr><td class="num">'+esc(b.code)+'</td><td>'+esc(b.name)+'</td><td class="num">'+esc(b.phone)+'</td><td>'+esc(b.seats.join(', '))+'</td><td>'+esc(b.pickup)+'</td><td>'+esc(b.drop)+'</td></tr>'}).join(''):'<tr><td colspan="6" class="empty">Chưa có vé đặt trong chuyến này.</td></tr>';
+  }
+  function fillAdminTrips(){ $('#atrip').innerHTML=TRIPS.map(function(t){return '<option value="'+t.id+'">'+t.dep+'</option>'}).join(''); }
+
+  function showTab(name){
+    ['book','mine','admin'].forEach(function(n){
+      $('#view-'+n).hidden=n!==name; $('#tab-'+n).setAttribute('aria-selected',n===name?'true':'false');
+    });
+    if(name==='mine') renderMine();
+    if(name==='admin') renderAdmin();
+  }
+
+  // events
+  document.querySelectorAll('.tabs button').forEach(function(b){b.addEventListener('click',function(){showTab(b.dataset.tab)})});
+  $('#swap').addEventListener('click',function(){st.dir=st.dir==='dl'?'ld':'dl';renderRoute();fillPoints();resetSelection()});
+  $('#date').addEventListener('change',function(){ if(!this.value) return; st.date=this.value; resetSelection(); });
+  $('#trips').addEventListener('click',function(e){var b=e.target.closest('button[data-t]');if(b&&!b.disabled)selectTrip(b.dataset.t)});
+  document.addEventListener('click',function(e){
+    var s=e.target.closest('.seat');
+    if(s&&!s.disabled){
+      var id=s.dataset.s,i=st.picked.indexOf(id);
+      if(i>-1) st.picked.splice(i,1);
+      else if(st.picked.length<6) st.picked.push(id);
+      else {$('#seatList').textContent='Tối đa 6 ghế cho mỗi lần đặt.';return}
+      updateSum();
+    }
+    if(e.target.id==='again'){resetSelection();$('#h-search').scrollIntoView({behavior:'smooth'})}
+    var c=e.target.closest('[data-cancel]');
+    if(c){
+      if(c.dataset.armed){
+        var code=c.dataset.cancel;
+        st.bookings=st.bookings.filter(function(b){return b.code!==code}); store.set('bk',st.bookings); renderMine(); renderTrips();
+      } else { c.dataset.armed='1'; c.textContent='Bấm lần nữa để xác nhận huỷ'; c.className='btn danger'; }
+    }
+  });
+  $('#form').addEventListener('submit',submit);
+  $('#qphone').addEventListener('input',renderMine);
+  ['adir','atrip','adate'].forEach(function(id){$('#'+id).addEventListener('change',renderAdmin)});
+  $('#saveCompany').addEventListener('click',function(){
+    var v=$('#company').value.trim()||'Nhà xe của bạn'; st.company=v; store.set('company',v); renderBrand();
+    var m=$('#savedMsg'); m.hidden=false; setTimeout(function(){m.hidden=true},1800);
+  });
+  var wipeArmed=false;
+  $('#wipe').addEventListener('click',function(){
+    if(!wipeArmed){wipeArmed=true;this.textContent='Bấm lần nữa để xoá hết';return}
+    st.bookings=[];store.set('bk',[]);wipeArmed=false;this.textContent='Xoá toàn bộ vé thử';renderAdmin();renderTrips();
+  });
+
+  // init
+  var today=new Date(), d0=new Date(today.getFullYear(),today.getMonth(),today.getDate()+1);
+  st.date=iso(d0);
+  $('#date').min=iso(today); $('#date').value=st.date;
+  $('#adate').value=st.date; $('#company').value=st.company;
+  fillAdminTrips(); renderBrand(); renderRoute(); fillPoints(); renderTrips();
+})();
+</script>
+
+</body></html>
